@@ -43,7 +43,7 @@
 {:else}
 	<div class="flex flex-wrap items-center gap-x-5 gap-y-1 pb-2 text-xs">
 		<span class="flex items-center gap-2">
-			<span class="bg-chart-ink h-2.5 w-5 rounded-sm"></span>Median earnings 4 years after graduating
+			<span class="bg-chart-ink h-2.5 w-5 rounded-sm"></span>Median earnings 5 years after graduating
 		</span>
 		<span class="flex items-center gap-2">
 			<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" class="fill-background stroke-foreground" stroke-width="2" /></svg>

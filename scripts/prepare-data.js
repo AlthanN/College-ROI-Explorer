@@ -61,15 +61,15 @@ await readCsv(
 );
 const collegeIds = new Set(colleges.map((c) => c.id));
 
-// Programs: bachelor's majors at those colleges with earnings 4 years after graduating.
+// Programs: bachelor's majors at those colleges with earnings 5 years after graduating, to match the colleges.
 const programs = {};
 let programCount = 0;
 await readCsv(
 	'Most-Recent-Cohorts-Field-of-Study.csv',
-	['UNITID', 'CIPCODE', 'CIPDESC', 'CREDLEV', 'EARN_MDN_4YR', 'DEBT_ALL_STGP_EVAL_MDN'],
+	['UNITID', 'CIPCODE', 'CIPDESC', 'CREDLEV', 'EARN_MDN_5YR', 'DEBT_ALL_STGP_EVAL_MDN'],
 	(r) => {
 		const id = Number(r.UNITID);
-		const earnings = num(r.EARN_MDN_4YR);
+		const earnings = num(r.EARN_MDN_5YR);
 		if (r.CREDLEV !== '3' || !collegeIds.has(id) || earnings === null) return;
 		(programs[id] ??= []).push({
 			cip: r.CIPCODE,

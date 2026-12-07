@@ -43,7 +43,7 @@
 		<div class="grid gap-2">
 			<h3 class="text-sm font-semibold text-balance">{program.name}</h3>
 			<dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm tabular-nums">
-				<dt class="text-muted-foreground">Median earnings 4 years after graduating</dt>
+				<dt class="text-muted-foreground">Median earnings 5 years after graduating</dt>
 				<dd class="text-right font-medium">{money(program.earnings)}</dd>
 				<dt class="text-muted-foreground">Median debt</dt>
 				<dd class="text-right font-medium">{program.debt === null ? 'No data' : money(program.debt)}</dd>

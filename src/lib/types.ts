@@ -22,7 +22,7 @@ export type College = {
 export type Program = {
 	cip: string;
 	name: string;
-	/** Median earnings 4 years after finishing the bachelor's program */
+	/** Median earnings 5 years after finishing the bachelor's program */
 	earnings: number;
 	/** Median federal loan debt of the program's graduates */
 	debt: number | null;
