@@ -3,8 +3,11 @@
 	import { mode, toggleMode } from 'mode-watcher';
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
+	import PresentationIcon from '@lucide/svelte/icons/presentation';
 
 	const REPO_URL = 'https://github.com/AlthanN/College-ROI-Explorer';
+	const SLIDES_URL =
+		'https://docs.google.com/presentation/d/11yW91K7drI3tcnwiv83Zyd7gi17NmSJ4299OanlBSGw/edit?usp=sharing';
 </script>
 
 <header class="flex flex-wrap items-start justify-between gap-4">
@@ -17,6 +20,10 @@
 	</div>
 
 	<div class="flex items-center gap-1">
+		<Button variant="outline" size="sm" href={SLIDES_URL} target="_blank" rel="noreferrer">
+			<PresentationIcon data-icon="inline-start" />
+			Our presentation
+		</Button>
 		<Button
 			variant="ghost"
 			size="icon"
