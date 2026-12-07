@@ -42,7 +42,7 @@ export type Metric = 'admitRate' | 'gradRate' | 'earnings';
 export const METRICS: Record<Metric, { label: string; short: string; format: (value: number) => string }> = {
 	admitRate: { label: 'Acceptance rate', short: 'Acceptance rate', format: percent },
 	gradRate: { label: 'Graduation rate', short: 'Graduation rate', format: percent },
-	earnings: { label: 'Median earnings 10 years after starting', short: 'Earnings', format: moneyShort }
+	earnings: { label: 'Median earnings 5 years after graduating', short: 'Earnings', format: moneyShort }
 };
 
 export const STATE_NAMES: Record<string, string> = {

@@ -31,8 +31,8 @@
 		</dd>
 		<dt class="text-muted-foreground">Graduation rate</dt>
 		<dd class="text-right font-medium">{percent(college.gradRate)}</dd>
-		<dt class="text-muted-foreground">Median earnings 10 years after starting</dt>
-		<dd class="text-right font-medium">{money(college.earnings)}</dd>
+		<dt class="text-muted-foreground">Median earnings 5 years after graduating</dt>
+		<dd class="text-right font-medium">{college.earnings === null ? 'No data' : money(college.earnings)}</dd>
 		<dt class="text-muted-foreground">Median debt at graduation</dt>
 		<dd class="text-right font-medium">{college.debt === null ? 'No data' : money(college.debt)}</dd>
 	</dl>

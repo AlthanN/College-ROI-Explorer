@@ -44,7 +44,7 @@
 	const height = 472;
 	const margin = { top: 28, right: 64, bottom: 84, left: 64 };
 	const plotHeight = height - margin.top - margin.bottom;
-	// Colleges without an acceptance rate sit in a strip under the x axis instead of being dropped.
+	// Colleges with no data for the y axis sit in a strip under the x axis instead of being dropped.
 	const stripY = plotHeight + 50;
 	const innerWidth = $derived(Math.max(0, width - margin.left - margin.right));
 
@@ -64,7 +64,8 @@
 	const x = $derived(scaleLinear().domain(xDomain.current).range([0, innerWidth]));
 	const y = $derived(scaleLinear().domain(yDomain.current).range([plotHeight, 0]));
 	const yBefore = $derived(scaleLinear().domain(previous.yDomain).range([plotHeight, 0]));
-	const showStrip = $derived(metric === 'admitRate' && !zoomed);
+	// Colleges missing the y value (acceptance rate or earnings) go in a strip under the x axis.
+	const showStrip = $derived(metric !== 'gradRate' && !zoomed);
 
 	function setMetric(next: Metric) {
 		if (!next || next === metric) return;
@@ -390,8 +391,8 @@
 				</dd>
 				<dt class="text-muted-foreground">Graduation rate</dt>
 				<dd class="text-right font-medium">{percent(c.gradRate)}</dd>
-				<dt class="text-muted-foreground">Median earnings</dt>
-				<dd class="text-right font-medium">{money(c.earnings)}</dd>
+				<dt class="text-muted-foreground">Earnings 5 yrs after graduating</dt>
+				<dd class="text-right font-medium">{c.earnings === null ? 'No data' : money(c.earnings)}</dd>
 			</dl>
 		</div>
 	{/if}

@@ -147,8 +147,9 @@
 	<footer class="text-muted-foreground max-w-3xl text-xs leading-relaxed">
 		Data from the U.S. Department of Education College Scorecard (October 2026 release), limited to
 		1,651 colleges that mainly award bachelor's degrees and report cost, graduation and earnings. Net
-		price is the average yearly cost after grants for students who get federal aid. Earnings and debt
-		are medians for federally aided students. Values the Scorecard hides for privacy are shown as no
-		data.
+		price is the average yearly cost after grants for students who get federal aid. College earnings are
+		for undergrads 5 years after graduating, and major earnings are for that major's graduates 4 years
+		after graduating. Earnings and debt are medians for federally aided students. Values the Scorecard
+		hides for privacy are shown as no data.
 	</footer>
 </div>

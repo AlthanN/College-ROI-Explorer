@@ -32,16 +32,18 @@ const num = (value) => {
 };
 
 // Colleges: operating, mainly bachelor's, with net price, graduation rate and earnings.
+// The college list is the same 1,651 colleges as Deliverable 1 (MD_EARN_WNE_P10 decides who is in),
+// but the earnings we show are MD_EARN_WNE_5YR: undergrads who graduated, 5 years later.
+// We skip MD_EARN_WNE_4YR because the Scorecard's Oct 2026 errata says it wrongly includes some grad students.
 const colleges = [];
 await readCsv(
 	'Most-Recent-Cohorts-Institution.csv',
-	['UNITID', 'INSTNM', 'CITY', 'STABBR', 'CONTROL', 'PREDDEG', 'CURROPER', 'UGDS', 'NPT4_PUB', 'NPT4_PRIV', 'ADM_RATE', 'C150_4', 'MD_EARN_WNE_P10', 'GRAD_DEBT_MDN'],
+	['UNITID', 'INSTNM', 'CITY', 'STABBR', 'CONTROL', 'PREDDEG', 'CURROPER', 'UGDS', 'NPT4_PUB', 'NPT4_PRIV', 'ADM_RATE', 'C150_4', 'MD_EARN_WNE_P10', 'MD_EARN_WNE_5YR', 'GRAD_DEBT_MDN'],
 	(r) => {
 		if (r.PREDDEG !== '3' || r.CURROPER !== '1') return;
 		const netPrice = num(r.NPT4_PUB) ?? num(r.NPT4_PRIV);
 		const gradRate = num(r.C150_4);
-		const earnings = num(r.MD_EARN_WNE_P10);
-		if (netPrice === null || gradRate === null || earnings === null) return;
+		if (netPrice === null || gradRate === null || num(r.MD_EARN_WNE_P10) === null) return;
 		colleges.push({
 			id: Number(r.UNITID),
 			name: r.INSTNM,
@@ -52,7 +54,7 @@ await readCsv(
 			netPrice,
 			admitRate: num(r.ADM_RATE),
 			gradRate,
-			earnings,
+			earnings: num(r.MD_EARN_WNE_5YR),
 			debt: num(r.GRAD_DEBT_MDN)
 		});
 	}

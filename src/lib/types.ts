@@ -13,8 +13,8 @@ export type College = {
 	netPrice: number;
 	admitRate: number | null;
 	gradRate: number;
-	/** Median earnings 10 years after entering the college */
-	earnings: number;
+	/** Median earnings of undergrads 5 years after graduating */
+	earnings: number | null;
 	/** Median federal loan debt at graduation */
 	debt: number | null;
 };
