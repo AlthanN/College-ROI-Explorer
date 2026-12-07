@@ -36,6 +36,15 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 	none: 'No acceptance data'
 };
 
+// What the scatterplot's y axis can show. Net price always stays on the x axis.
+export type Metric = 'admitRate' | 'gradRate' | 'earnings';
+
+export const METRICS: Record<Metric, { label: string; short: string; format: (value: number) => string }> = {
+	admitRate: { label: 'Acceptance rate', short: 'Acceptance rate', format: percent },
+	gradRate: { label: 'Graduation rate', short: 'Graduation rate', format: percent },
+	earnings: { label: 'Median earnings 10 years after starting', short: 'Earnings', format: moneyShort }
+};
+
 export const STATE_NAMES: Record<string, string> = {
 	AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
 	CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia',

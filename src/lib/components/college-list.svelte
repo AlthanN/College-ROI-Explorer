@@ -24,10 +24,15 @@
 		colleges.toSorted((a, b) => (lowestFirst ? a.netPrice - b.netPrice : b.netPrice - a.netPrice))
 	);
 
-	// When a college is picked in the scatterplot, bring its row into view.
+	// When a college is picked in the scatterplot, scroll the list (not the page) so its row is centered.
 	function revealIfSelected(id: number) {
 		return (node: HTMLElement) => {
-			if (id === selectedId) node.scrollIntoView({ block: 'center' });
+			if (id !== selectedId) return;
+			const list = node.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
+			if (!list) return;
+			const row = node.getBoundingClientRect();
+			const box = list.getBoundingClientRect();
+			list.scrollTop += row.top - box.top - (box.height - row.height) / 2;
 		};
 	}
 </script>
