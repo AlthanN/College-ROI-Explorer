@@ -2,7 +2,7 @@
 
 College ROI Explorer helps students compare college costs, earnings, and student debt using data from the U.S. Department of Education’s College Scorecard.
 
-**[Try the dashboard](https://college-roi-explorer.vercel.app/)**
+**[Try the dashboard](https://college-roi-explorer.vercel.app/)** · **[View our presentation](https://docs.google.com/presentation/d/11yW91K7drI3tcnwiv83Zyd7gi17NmSJ4299OanlBSGw/edit?usp=sharing)**
 
 ## What Is It For?
 
