@@ -8,7 +8,7 @@ College ROI Explorer helps students compare college costs, earnings, and student
 
 Picking a college can be overwhelming. This project puts cost and outcome information in one place so students can explore their options.
 
-This application can used to:
+This application can be used to:
 
 - Find colleges by state, school type, and budget.
 - Compare costs with acceptance rates, graduation rates, and earnings.
@@ -28,8 +28,8 @@ This application can used to:
 The dashboard uses the **October 2026 College Scorecard release** and includes **1,651 colleges that mainly award bachelor's degrees** and report the required outcomes.
 
 - **Net price:** Average yearly attendance cost after grants and scholarships. Your actual cost may differ.
-- **College earnings:** Median earnings 10 years after students started college.
-- **Major earnings:** Median earnings four years after graduation.
+- **College earnings:** Median earnings five years after graduation, for the college's undergraduates.
+- **Major earnings:** Median earnings five years after graduation, for that major's graduates.
 - **Debt:** Median federal student borrowing for the graduates covered by the measure.
 
 Debt by major shows how much graduates in that major borrowed for college. It does not mean the major has a separate loan.
