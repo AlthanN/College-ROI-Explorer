@@ -1,7 +1,12 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { Tween, prefersReducedMotion } from 'svelte/motion';
+	import { cubicOut } from 'svelte/easing';
 	import { Delaunay, max, median, scaleLinear } from 'd3';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
+	import ZoomInIcon from '@lucide/svelte/icons/zoom-in';
 	import {
 		CATEGORY_LABELS,
 		CONTROL_COLORS,
@@ -21,7 +26,7 @@
 		colleges,
 		isShown,
 		priceMax,
-		metric,
+		metric = $bindable(),
 		selectedId,
 		hoveredId = $bindable(),
 		onselect
@@ -41,49 +46,76 @@
 	const plotHeight = height - margin.top - margin.bottom;
 	// Colleges without an acceptance rate sit in a strip under the x axis instead of being dropped.
 	const stripY = plotHeight + 50;
+	const innerWidth = $derived(Math.max(0, width - margin.left - margin.right));
 
 	const earningsMax = $derived(Math.ceil((max(colleges, (c) => c.earnings) ?? 1) / 10000) * 10000);
-	const fullYDomain = $derived(metric === 'earnings' ? [0, earningsMax] : [0, 1]);
+	const fullX = () => [0, priceMax];
+	const fullY = (m: Metric) => (m === 'earnings' ? [0, earningsMax] : [0, 1]);
 
-	// Zoom is stored with the metric it was made for, so switching the y axis resets it.
-	let zoom = $state<{ metric: Metric; x: number[]; y: number[] } | null>(null);
-	const zoomed = $derived(zoom !== null && zoom.metric === metric);
+	// Zooming and switching the y axis are animated so the eye can follow each dot.
+	const motion = { duration: () => (prefersReducedMotion.current ? 0 : 500), easing: cubicOut };
+	const xDomain = new Tween(untrack(fullX), motion);
+	const yDomain = new Tween(untrack(() => fullY(metric)), motion);
+	const switchProgress = new Tween(1, motion);
+	let previous = $state<{ metric: Metric; yDomain: number[] }>({ metric: 'admitRate', yDomain: [0, 1] });
 
-	const innerWidth = $derived(Math.max(0, width - margin.left - margin.right));
-	const x = $derived(
-		scaleLinear()
-			.domain(zoomed ? zoom!.x : [0, priceMax])
-			.range([0, innerWidth])
-	);
-	const y = $derived(
-		scaleLinear()
-			.domain(zoomed ? zoom!.y : fullYDomain)
-			.range([plotHeight, 0])
-	);
+	let zoomed = $state(false);
+
+	const x = $derived(scaleLinear().domain(xDomain.current).range([0, innerWidth]));
+	const y = $derived(scaleLinear().domain(yDomain.current).range([plotHeight, 0]));
+	const yBefore = $derived(scaleLinear().domain(previous.yDomain).range([plotHeight, 0]));
 	const showStrip = $derived(metric === 'admitRate' && !zoomed);
+
+	function setMetric(next: Metric) {
+		if (!next || next === metric) return;
+		previous = { metric, yDomain: yDomain.current };
+		metric = next;
+		zoomed = false;
+		xDomain.set(fullX());
+		yDomain.set(fullY(next), { duration: 0 });
+		switchProgress.set(0, { duration: 0 });
+		switchProgress.set(1);
+	}
+
+	function resetZoom() {
+		zoomed = false;
+		xDomain.set(fullX());
+		yDomain.set(fullY(metric));
+	}
 
 	// Small fixed vertical offset per college so the no-data strip doesn't collapse into one line.
 	const jitter = (id: number) => (((id * 2654435761) % 997) / 997 - 0.5) * 14;
 
+	function yPosition(value: number | null, scale: (v: number) => number, id: number) {
+		return value === null ? stripY + jitter(id) : scale(value);
+	}
+
 	const points = $derived.by(() => {
-		const result = [];
-		for (const college of colleges) {
-			const value = college[metric];
-			const px = x(college.netPrice);
-			const py = value === null ? stripY + jitter(college.id) : y(value);
-			const inView =
-				value === null ? showStrip : px >= 0 && px <= innerWidth && py >= 0 && py <= plotHeight;
-			if (inView) result.push({ college, px, py, shown: isShown(college) });
-		}
-		return result;
+		const t = switchProgress.current;
+		return colleges.map((college) => {
+			const to = yPosition(college[metric], y, college.id);
+			const from = yPosition(college[previous.metric], yBefore, college.id);
+			return {
+				college,
+				px: x(college.netPrice),
+				py: t < 1 ? from + (to - from) * t : to,
+				shown: isShown(college)
+			};
+		});
 	});
 	const active = $derived(points.filter((p) => p.shown));
 	const faint = $derived(points.filter((p) => !p.shown));
-	const delaunay = $derived(Delaunay.from(active, (p) => p.px, (p) => p.py));
+
+	const inView = (p: { px: number; py: number; college: College }) =>
+		p.college[metric] === null
+			? showStrip
+			: p.px >= 0 && p.px <= innerWidth && p.py >= 0 && p.py <= plotHeight;
+	const hoverable = $derived(active.filter(inView));
+	const delaunay = $derived(Delaunay.from(hoverable, (p) => p.px, (p) => p.py));
 	const medianPrice = $derived(median(colleges.filter(isShown), (c) => c.netPrice));
 
-	const hovered = $derived(active.find((p) => p.college.id === hoveredId));
-	const selected = $derived(points.find((p) => p.college.id === selectedId));
+	const hovered = $derived(hoverable.find((p) => p.college.id === hoveredId));
+	const selected = $derived(points.find((p) => p.college.id === selectedId && inView(p)));
 
 	const bands = [
 		{ label: 'Safety', from: SAFETY_FROM, to: 1 },
@@ -95,10 +127,10 @@
 		bands
 			.map((band) => ({
 				...band,
-				top: y(Math.min(band.to, y.domain()[1])),
-				bottom: y(Math.max(band.from, y.domain()[0]))
+				top: Math.max(0, y(band.to)),
+				bottom: Math.min(plotHeight, y(band.from))
 			}))
-			.filter((band) => band.bottom > band.top)
+			.filter((band) => band.bottom - band.top > 1)
 	);
 
 	// Drag a box to zoom in. A click without dragging selects the nearest college.
@@ -110,7 +142,7 @@
 	}
 
 	function nearest(mx: number, my: number) {
-		const point = active[delaunay.find(mx, my)];
+		const point = hoverable[delaunay.find(mx, my)];
 		if (!point) return null;
 		return Math.hypot(point.px - mx, point.py - my) < 24 ? point : null;
 	}
@@ -136,33 +168,92 @@
 		if (!drag) return;
 		const { x0, y0, x1, y1 } = drag;
 		drag = null;
-		if (Math.abs(x1 - x0) > 8 && Math.abs(y1 - y0) > 8) {
-			// scale.invert turns the box's pixel corners back into data values
-			zoom = {
-				metric,
-				x: [x.invert(Math.min(x0, x1)), x.invert(Math.max(x0, x1))],
-				y: [y.invert(Math.max(y0, y1)), y.invert(Math.min(y0, y1))]
-			};
-		} else {
+		if (Math.abs(x1 - x0) < 8 || Math.abs(y1 - y0) < 8) {
 			const [mx, my] = pointerPosition(event);
 			const point = nearest(mx, my);
 			if (point) onselect(point.college.id);
+			return;
 		}
+		// scale.invert turns the box's pixel corners back into data values
+		const xRange = [x.invert(Math.min(x0, x1)), x.invert(Math.max(x0, x1))];
+		const yRange = [y.invert(Math.max(y0, y1)), y.invert(Math.min(y0, y1))];
+		// Don't zoom in so far that the box is basically empty
+		zoomed = true;
+		xDomain.set(atLeast(xRange, 2000));
+		yDomain.set(atLeast(yRange, fullY(metric)[1] * 0.05));
+	}
+
+	function atLeast([lo, hi]: number[], span: number) {
+		if (hi - lo >= span) return [lo, hi];
+		const mid = (lo + hi) / 2;
+		return [mid - span / 2, mid + span / 2];
 	}
 
 	const yTicks = $derived(y.ticks(5));
 	const xTicks = $derived(x.ticks(width < 520 ? 4 : 7));
+
+	// Small overview of every college with a box for the zoomed area, so it's clear where you are.
+	const overview = { width: 120, height: 64 };
+	const ox = $derived(scaleLinear().domain(fullX()).range([0, overview.width]));
+	const oy = $derived(scaleLinear().domain(fullY(metric)).range([overview.height, 0]));
 </script>
 
-<div class="relative min-w-0 overflow-hidden" bind:clientWidth={width}>
-	{#if zoomed}
-		<Button variant="outline" size="sm" class="absolute top-0 right-0 z-10" onclick={() => (zoom = null)}>
-			<RotateCcwIcon data-icon="inline-start" />
-			Reset zoom
-		</Button>
-	{/if}
+<svelte:window onkeydown={(event) => event.key === 'Escape' && zoomed && resetZoom()} />
 
+<div class="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3 pb-1">
+	<div class="flex flex-wrap items-center gap-2">
+		<span class="text-muted-foreground text-xs font-medium" id="metric-label">Compare net price with</span>
+		<ToggleGroup.Root
+			type="single"
+			variant="outline"
+			size="sm"
+			aria-labelledby="metric-label"
+			bind:value={() => metric, (value) => setMetric(value as Metric)}
+		>
+			{#each Object.keys(METRICS) as Metric[] as key (key)}
+				<ToggleGroup.Item value={key} class="px-3">{METRICS[key].short}</ToggleGroup.Item>
+			{/each}
+		</ToggleGroup.Root>
+	</div>
+
+	{#if zoomed}
+		<div class="flex items-center gap-3">
+			<svg width={overview.width} height={overview.height} class="bg-muted/40 rounded-sm border" role="img" aria-label="Overview showing the zoomed area">
+				{#each active as p (p.college.id)}
+					{@const value = p.college[metric]}
+					{#if value !== null}
+						<circle cx={ox(p.college.netPrice)} cy={oy(value)} r={1} class="fill-muted-foreground/60" />
+					{/if}
+				{/each}
+				<rect
+					x={ox(xDomain.target[0])}
+					y={oy(yDomain.target[1])}
+					width={ox(xDomain.target[1]) - ox(xDomain.target[0])}
+					height={oy(yDomain.target[0]) - oy(yDomain.target[1])}
+					class="fill-foreground/10 stroke-foreground"
+					stroke-width="1.5"
+				/>
+			</svg>
+			<Button variant="outline" size="sm" onclick={resetZoom}>
+				<RotateCcwIcon data-icon="inline-start" />
+				Reset zoom
+			</Button>
+		</div>
+	{:else}
+		<p class="text-muted-foreground flex items-center gap-1.5 text-xs">
+			<ZoomInIcon class="size-3.5" />
+			Drag a box on the chart to zoom in
+		</p>
+	{/if}
+</div>
+
+<div class="relative min-w-0 overflow-hidden" bind:clientWidth={width}>
 	<svg {width} {height} role="img" aria-label="Scatterplot of net price against {METRICS[metric].label.toLowerCase()} for each college">
+		<defs>
+			<clipPath id="plot-area">
+				<rect x={-6} y={-6} width={innerWidth + 12} height={(showStrip ? stripY + 10 : plotHeight) + 6} />
+			</clipPath>
+		</defs>
 		<g transform="translate({margin.left},{margin.top})">
 			<!-- Safety / target / reach bands, only for acceptance rate -->
 			{#if metric === 'admitRate'}
@@ -216,26 +307,32 @@
 				</text>
 			{/if}
 
-			<!-- Filtered-out colleges stay as faint context. Dots slide to their new spot when the axis or zoom changes. -->
-			{#each faint as p (p.college.id)}
-				<circle r={2.5} class="fill-chart-faint transition-transform duration-500 ease-out" style:transform="translate({p.px}px, {p.py}px)" />
-			{/each}
-			{#each active as p (p.college.id)}
-				<circle
-					r={3.5}
-					fill={CONTROL_COLORS[p.college.control]}
-					fill-opacity={0.8}
-					class="stroke-background transition-transform duration-500 ease-out"
-					stroke-width={0.75}
-					style:transform="translate({p.px}px, {p.py}px)"
-				/>
-			{/each}
+			<!-- Dots are clipped to the chart, so zooming slides them out of view instead of popping -->
+			<g clip-path="url(#plot-area)">
+				<!-- Filtered-out colleges stay as faint context -->
+				{#each faint as p (p.college.id)}
+					<circle cx={p.px} cy={p.py} r={2.5} class="fill-chart-faint" />
+				{/each}
+				{#each active as p (p.college.id)}
+					<circle
+						cx={p.px}
+						cy={p.py}
+						r={3.5}
+						fill={CONTROL_COLORS[p.college.control]}
+						fill-opacity={0.8}
+						class="stroke-background"
+						stroke-width={0.75}
+					/>
+				{/each}
 
-			{#if hovered && hovered !== selected}
-				<circle cx={hovered.px} cy={hovered.py} r={6} fill={CONTROL_COLORS[hovered.college.control]} class="stroke-background" stroke-width={2} />
-			{/if}
+				{#if hovered && hovered !== selected}
+					<circle cx={hovered.px} cy={hovered.py} r={6} fill={CONTROL_COLORS[hovered.college.control]} class="stroke-background" stroke-width={2} />
+				{/if}
+				{#if selected}
+					<circle cx={selected.px} cy={selected.py} r={7} fill={CONTROL_COLORS[selected.college.control]} class="stroke-foreground" stroke-width={2} />
+				{/if}
+			</g>
 			{#if selected}
-				<circle cx={selected.px} cy={selected.py} r={7} fill={CONTROL_COLORS[selected.college.control]} class="stroke-foreground" stroke-width={2} />
 				<text
 					x={selected.px + (selected.px > innerWidth * 0.7 ? -11 : 11)}
 					y={selected.py}
@@ -254,7 +351,7 @@
 					y={Math.min(drag.y0, drag.y1)}
 					width={Math.abs(drag.x1 - drag.x0)}
 					height={Math.abs(drag.y1 - drag.y0)}
-					class="fill-foreground/5 stroke-foreground/50"
+					class="fill-foreground/5 stroke-foreground/60"
 				/>
 			{/if}
 
@@ -264,9 +361,9 @@
 				x={0}
 				y={0}
 				width={innerWidth}
-				height={stripY + 12}
+				height={showStrip ? stripY + 12 : plotHeight}
 				fill="transparent"
-				class={drag ? 'cursor-crosshair' : hoveredId ? 'cursor-pointer' : 'cursor-crosshair'}
+				class={hoveredId && !drag ? 'cursor-pointer' : 'cursor-crosshair'}
 				{onpointerdown}
 				{onpointermove}
 				{onpointerup}

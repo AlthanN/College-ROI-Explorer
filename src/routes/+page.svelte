@@ -5,7 +5,6 @@
 	import CollegeList from '#lib/components/college-list.svelte';
 	import MajorsChart from '#lib/components/majors-chart.svelte';
 	import CollegeDetails from '#lib/components/college-details.svelte';
-	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	import { page } from '$app/state';
 	import { getColleges } from '#lib/data.remote.js';
 	import { CONTROL_COLORS, CONTROL_LABELS, METRICS, type Metric } from '#lib/format.js';
@@ -31,7 +30,6 @@
 	let selectedCip = $state<string | null>(linkedCollege ? params.get('major') : null);
 	let hoveredId = $state<number | null>(null);
 	let metric = $state<Metric>('admitRate');
-	const metrics = Object.keys(METRICS) as Metric[];
 
 	const isShown = $derived.by(() => {
 		const query = search.trim().toLowerCase();
@@ -81,8 +79,7 @@
 				<div>
 					<h2 id="scatter-title" class="text-sm font-semibold">Net price vs. {METRICS[metric].short.toLowerCase()}</h2>
 					<p class="text-muted-foreground text-xs">
-						Each dot is a college. Hover for details, click to see its majors, drag a box to zoom in. Gray dots
-						are filtered out.
+						Each dot is a college. Hover for details, click to see its majors. Gray dots are filtered out.
 					</p>
 				</div>
 				<ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
@@ -94,25 +91,11 @@
 					{/each}
 				</ul>
 			</div>
-			<div class="flex flex-wrap items-center gap-2 pt-3 pb-1">
-				<span class="text-muted-foreground text-xs font-medium" id="metric-label">Compare net price with</span>
-				<ToggleGroup.Root
-					type="single"
-					variant="outline"
-					size="sm"
-					aria-labelledby="metric-label"
-					bind:value={() => metric, (value) => value && (metric = value as Metric)}
-				>
-					{#each metrics as key (key)}
-						<ToggleGroup.Item value={key} class="px-3">{METRICS[key].short}</ToggleGroup.Item>
-					{/each}
-				</ToggleGroup.Root>
-			</div>
 			<CollegeScatter
 				colleges={colleges}
 				{isShown}
 				{priceMax}
-				{metric}
+				bind:metric
 				{selectedId}
 				bind:hoveredId
 				onselect={selectCollege}
