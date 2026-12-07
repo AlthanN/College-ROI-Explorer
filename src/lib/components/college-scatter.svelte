@@ -18,6 +18,7 @@
 		money,
 		moneyShort,
 		percent,
+		percentExact,
 		type Metric
 	} from '#lib/format.js';
 	import type { College } from '#lib/types.js';
@@ -387,7 +388,7 @@
 				<dd class="text-right font-medium">{money(c.netPrice)}</dd>
 				<dt class="text-muted-foreground">Acceptance rate</dt>
 				<dd class="text-right font-medium">
-					{c.admitRate === null ? 'No data' : `${percent(c.admitRate)} · ${CATEGORY_LABELS[category(c.admitRate)]}`}
+					{c.admitRate === null ? 'No data' : `${percentExact(c.admitRate)} · ${CATEGORY_LABELS[category(c.admitRate)]}`}
 				</dd>
 				<dt class="text-muted-foreground">Graduation rate</dt>
 				<dd class="text-right font-medium">{percent(c.gradRate)}</dd>

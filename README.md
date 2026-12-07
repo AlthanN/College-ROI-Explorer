@@ -54,6 +54,8 @@ Svelte, SvelteKit, Tailwind CSS, shadcn-svelte, and D3.
 
 ## Run Locally
 
+Requires Node.js 22.17 or newer. The app runs at http://localhost:5173.
+
 ```bash
 npm i
 npm run dev

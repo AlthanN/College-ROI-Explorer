@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { getPrograms } from '#lib/data.remote.js';
-	import { CATEGORY_LABELS, CONTROL_LABELS, STATE_NAMES, category, count, money, percent } from '#lib/format.js';
+	import { CATEGORY_LABELS, CONTROL_LABELS, STATE_NAMES, category, count, money, percent, percentExact } from '#lib/format.js';
 	import type { College } from '#lib/types.js';
 
 	let { college, selectedCip }: { college: College; selectedCip: string | null } = $props();
@@ -27,7 +27,7 @@
 		<dd class="text-right font-medium">{money(fourYearCost)}</dd>
 		<dt class="text-muted-foreground">Acceptance rate</dt>
 		<dd class="text-right font-medium">
-			{college.admitRate === null ? 'No data' : `${percent(college.admitRate)} · ${CATEGORY_LABELS[category(college.admitRate)]}`}
+			{college.admitRate === null ? 'No data' : `${percentExact(college.admitRate)} · ${CATEGORY_LABELS[category(college.admitRate)]}`}
 		</dd>
 		<dt class="text-muted-foreground">Graduation rate</dt>
 		<dd class="text-right font-medium">{percent(college.gradRate)}</dd>

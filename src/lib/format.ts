@@ -4,6 +4,8 @@ import type { Category, Control } from './types';
 export const money = format('$,.0f');
 export const moneyShort = (value: number) => format('$.3~s')(value).replace('k', 'K');
 export const percent = format('.0%');
+// One decimal for acceptance rates, so 39.5% doesn't round to 40% next to a "Reach" label.
+export const percentExact = format('.1%');
 export const count = format(',');
 
 export const CONTROL_LABELS: Record<Control, string> = {

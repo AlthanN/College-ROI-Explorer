@@ -146,7 +146,8 @@
 
 	<footer class="text-muted-foreground max-w-3xl text-xs leading-relaxed">
 		Data from the U.S. Department of Education College Scorecard (October 2026 release), limited to
-		1,651 colleges that mainly award bachelor's degrees and report cost, graduation and earnings. Net
+		1,651 colleges that mainly award bachelor's degrees and report cost and graduation rates (most also
+		report earnings). Net
 		price is the average yearly cost after grants for students who get federal aid. Earnings are medians
 		5 years after graduating, for the college's undergrads or for one major's graduates. Earnings and debt are medians for federally aided students. Values the Scorecard
 		hides for privacy are shown as no data.
